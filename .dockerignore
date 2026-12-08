@@ -1,0 +1,10 @@
+.git
+target
+*.log
+.idea
+*.iml
+.vscode
+run.bat
+README.md
+.DS_Store
+Thumbs.db
