@@ -360,7 +360,7 @@ public final class StyleSheetView {
           z-index: 400;
           display: flex;
           align-items: center;
-          justify-content: space-between;
+          justify-content: flex-end;
           gap: 12px;
           pointer-events: none;
         }

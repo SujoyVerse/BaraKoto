@@ -244,11 +244,6 @@ public final class MainPageView {
                         <span class="map-stat-label">রাস্তার দূরত্ব</span>
                         <span class="map-stat-value" id="map-dist-val">-- কিমি</span>
                       </div>
-                      <div class="map-stat-divider"></div>
-                      <div class="map-stat-item">
-                        <span class="map-stat-label">সর্বনিম্ন ভাড়া</span>
-                        <span class="map-stat-value accent-val" id="map-min-fare">৳--</span>
-                      </div>
                       <div class="map-stat-divider map-stat-hide-sm"></div>
                       <div class="map-stat-item map-stat-hide-sm">
                         <span class="map-stat-label">দ্রুততম সময়</span>

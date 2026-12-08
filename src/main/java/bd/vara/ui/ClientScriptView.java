@@ -92,7 +92,6 @@ public final class ClientScriptView {
                   const breakdownEl = document.getElementById('breakdown-container');
                   const presetsEl = document.getElementById('presets-container');
                   const mapDistVal = document.getElementById('map-dist-val');
-                  const mapMinFare = document.getElementById('map-min-fare');
                   const mapFastTime = document.getElementById('map-fast-time');
                   const inlineSummary = document.getElementById('inline-distance-time');
                   const paxLabel = document.getElementById('pax-count-label');
@@ -541,9 +540,8 @@ public final class ClientScriptView {
                   function renderFareResults() {
                     if (!currentResponse) return;
 
-                    mapDistVal.textContent = currentResponse.roadDistanceBn;
-                    mapMinFare.textContent = currentResponse.walkingRecommended ? 'ফ্রি (হাঁটা পথ)' : currentResponse.lowestFareBn;
-                    mapFastTime.textContent = currentResponse.walkingRecommended ? currentResponse.walkingDurationBn : currentResponse.fastestDurationBn;
+                    if (mapDistVal) mapDistVal.textContent = currentResponse.roadDistanceBn;
+                    if (mapFastTime) mapFastTime.textContent = currentResponse.walkingRecommended ? currentResponse.walkingDurationBn : currentResponse.fastestDurationBn;
                     inlineSummary.textContent = currentResponse.roadDistanceBn + ' · ' + currentResponse.drivingDurationBn;
 
                     const walkBannerEl = document.getElementById('walk-directive-banner');
