@@ -62,7 +62,8 @@ public final class StyleSheetView {
         }
 
         html, body {
-          height: 100%;
+          height: 100vh;
+          height: 100dvh;
           font-family: var(--font-sans);
           background-color: var(--bg-canvas);
           color: var(--text-primary);
@@ -71,6 +72,7 @@ public final class StyleSheetView {
           -webkit-font-smoothing: antialiased;
           font-variant-numeric: tabular-nums;
           overflow: hidden;
+          overscroll-behavior: none;
         }
 
         button, input, select, textarea {
@@ -240,6 +242,11 @@ public final class StyleSheetView {
           background-color: var(--accent);
         }
 
+        .gps-icon-svg,
+        #mobile-districts-trigger {
+          display: none;
+        }
+
         /* =========================================================
            MAIN WORKSPACE SHELL (DESKTOP SPLIT & MOBILE SHEET)
            ========================================================= */
@@ -290,9 +297,22 @@ public final class StyleSheetView {
           border-right: 1px solid var(--border-hairline);
           display: flex;
           flex-direction: column;
-          overflow-y: auto;
+          overflow: hidden;
           z-index: 500;
+        }
+
+        .sheet-scroll {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          overscroll-behavior-y: contain;
+          -webkit-overflow-scrolling: touch;
           scrollbar-width: thin;
+        }
+
+        .sheet-backdrop,
+        .sheet-reopen-btn {
+          display: none;
         }
 
         .sheet-grabber {
@@ -320,9 +340,9 @@ public final class StyleSheetView {
           z-index: 1;
         }
 
-        /* Monochromatic styling on Leaflet tiles */
-        .leaflet-tile-pane {
-          filter: grayscale(100%) contrast(1.03);
+        /* Sharp retina map tiles (no GPU filter blur) */
+        .leaflet-tile {
+          image-rendering: -webkit-optimize-contrast;
         }
 
         .leaflet-control-attribution {
@@ -546,10 +566,18 @@ public final class StyleSheetView {
           color: var(--accent-ink);
         }
 
-        .swap-btn {
-          align-self: center;
-          width: 36px;
-          height: 36px;
+        .route-side-actions {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 8px;
+          flex-shrink: 0;
+        }
+
+        .swap-btn,
+        .reset-route-btn {
+          width: 38px;
+          height: 44px;
           border-radius: var(--radius-control);
           background-color: var(--bg-raised);
           border: 1px solid var(--border-hairline);
@@ -558,15 +586,111 @@ public final class StyleSheetView {
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
-          transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+          box-shadow: var(--shadow-btn);
+          transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+        }
+
+        .reset-route-btn {
+          color: var(--text-secondary);
         }
 
         .swap-btn:hover {
           background-color: var(--bg-hover);
+          border-color: var(--border-strong);
+          transform: translateY(-0.5px);
+          box-shadow: var(--shadow-btn-hover);
         }
 
-        .swap-btn:active {
-          transform: scale(0.95);
+        .reset-route-btn:hover {
+          background-color: var(--danger-soft);
+          border-color: rgba(185, 28, 28, 0.22);
+          color: var(--danger-ink);
+          transform: translateY(-0.5px);
+          box-shadow: var(--shadow-btn-hover);
+        }
+
+        .swap-btn:active,
+        .reset-route-btn:active {
+          transform: translateY(0) scale(0.98);
+          box-shadow: var(--shadow-subtle);
+        }
+
+        .map-pick-row {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          margin-top: 10px;
+          padding-top: 10px;
+          border-top: 1px solid var(--border-hairline);
+        }
+
+        .map-pick-pill {
+          height: 34px;
+          padding: 0 12px;
+          border-radius: 8px;
+          background-color: var(--bg-raised);
+          border: 1px solid var(--border-hairline);
+          color: var(--text-secondary);
+          font-size: 12px;
+          font-weight: 500;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          box-shadow: var(--shadow-btn);
+          transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+        }
+
+        .map-pick-pill:hover {
+          background-color: var(--bg-hover);
+          border-color: var(--border-strong);
+          color: var(--text-primary);
+          transform: translateY(-0.5px);
+          box-shadow: var(--shadow-btn-hover);
+        }
+
+        .map-pick-pill:active {
+          transform: translateY(0) scale(0.98);
+          box-shadow: var(--shadow-subtle);
+        }
+
+        .pick-marker-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          border: 2px solid var(--accent);
+          background-color: var(--bg-surface);
+          flex-shrink: 0;
+        }
+
+        .pick-marker-sq {
+          width: 8px;
+          height: 8px;
+          border-radius: 2px;
+          background-color: var(--bg-ink);
+          flex-shrink: 0;
+        }
+
+        .map-pick-pill.origin-pick.active {
+          background-color: var(--accent-soft);
+          border-color: var(--accent);
+          color: var(--accent-ink);
+          box-shadow: var(--shadow-btn);
+        }
+
+        .map-pick-pill.origin-pick.active .pick-marker-dot {
+          background-color: var(--accent);
+        }
+
+        .map-pick-pill.dest-pick.active {
+          background-color: var(--bg-ink);
+          border-color: var(--bg-ink);
+          color: #FFFFFF;
+          box-shadow: var(--shadow-btn);
+        }
+
+        .map-pick-pill.dest-pick.active .pick-marker-sq {
+          background-color: #FFFFFF;
         }
 
         /* Autocomplete Dropdown */
@@ -1867,6 +1991,10 @@ public final class StyleSheetView {
           z-index: 600;
         }
 
+        .app-shell.state-empty .sheet-scroll {
+          overflow: visible;
+        }
+
         .app-shell.state-empty .sheet-inner {
           padding: 24px;
           gap: 16px;
@@ -1973,71 +2101,203 @@ public final class StyleSheetView {
           }
 
           .topbar {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            right: 12px;
             height: 52px;
-            padding: 0 12px;
+            padding: 0 8px 0 12px;
+            border-radius: 9999px;
+            background-color: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 8px 24px rgba(17, 17, 19, 0.10);
+            z-index: 1000;
           }
 
           .brand-mark {
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
           }
 
           .brand-tagline {
             display: none;
           }
 
+          #mobile-districts-trigger,
+          #locate-me-btn {
+            display: inline-flex;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 9999px;
+            justify-content: center;
+          }
+
+          .topbar-actions .mobile-action-label,
+          .topbar-actions .gps-dot {
+            display: none;
+          }
+
+          .topbar-actions .gps-icon-svg {
+            display: block;
+          }
+
           .workspace-outer {
-            height: calc(100vh - 52px);
-            height: calc(100dvh - 52px);
+            height: 100vh;
+            height: 100dvh;
           }
 
           .app-shell {
-            flex-direction: column-reverse;
-          }
-
-          .map-stage {
-            flex: 1 1 auto;
-            height: auto;
-            min-height: 180px;
-            width: 100%;
-          }
-
-          .control-sheet {
-            width: 100%;
-            min-width: 0;
-            flex: none;
+            display: block;
             position: relative;
-            height: 62%;
+            overflow: hidden;
+          }
+
+          .map-stage,
+          .app-shell.state-empty .map-stage {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            min-height: 100%;
+            flex: none;
+          }
+
+          .sheet-backdrop {
+            display: block;
+            position: absolute;
+            inset: 0;
+            z-index: 480;
+            background-color: rgba(17, 17, 19, 0.34);
+            opacity: 0;
+            pointer-events: none;
+            will-change: opacity, backdrop-filter;
+          }
+
+          .sheet-reopen-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translate3d(-50%, 16px, 0);
+            z-index: 520;
+            height: 44px;
+            padding: 0 20px;
+            border-radius: 9999px;
+            background-color: var(--bg-ink);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(17, 17, 19, 0.18);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 260ms cubic-bezier(0.32, 0.72, 0, 1), background-color 140ms var(--ease-out);
+          }
+
+          .sheet-reopen-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate3d(-50%, 0, 0);
+          }
+
+          .sheet-reopen-pill-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            flex-shrink: 0;
+          }
+
+          .app-shell.state-empty .control-sheet,
+          .control-sheet {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            top: auto;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            height: 88%;
+            max-height: 88%;
+            border: none;
             border-right: none;
             border-top: 1px solid var(--border-strong);
             border-radius: 20px 20px 0 0;
-            margin-top: -16px;
-            box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.06);
+            margin-top: 0;
+            background-color: var(--bg-surface);
+            box-shadow: 0 -10px 32px rgba(17, 17, 19, 0.12);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 600;
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+            touch-action: pan-y;
           }
 
-          .sheet-grabber {
+          .app-shell.state-empty .sheet-scroll,
+          .sheet-scroll {
+            overflow-y: auto;
+            overscroll-behavior-y: contain;
+          }
+
+          .control-sheet:not(.snap-full) .sheet-scroll,
+          .control-sheet.is-dragging .sheet-scroll {
+            overflow-y: hidden;
+            touch-action: none;
+          }
+
+          .sheet-grabber,
+          .app-shell.state-empty .sheet-grabber {
             display: flex;
+            align-items: center;
             justify-content: center;
-            padding: 8px 0 0;
+            padding: 12px 0;
             flex-shrink: 0;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+          }
+
+          .sheet-grabber:active {
+            cursor: grabbing;
           }
 
           .sheet-grabber-bar {
             width: 36px;
             height: 4px;
-            border-radius: 2px;
-            background-color: var(--border-strong);
+            border-radius: 9999px;
+            background-color: rgba(17, 17, 19, 0.22);
+            transition: background-color 150ms cubic-bezier(0.32, 0.72, 0, 1), width 150ms cubic-bezier(0.32, 0.72, 0, 1);
           }
 
-          .sheet-inner {
-            padding: 12px 16px 28px;
+          .control-sheet.is-dragging .sheet-grabber-bar {
+            width: 44px;
+            background-color: rgba(17, 17, 19, 0.38);
+          }
+
+          .sheet-inner,
+          .app-shell.state-empty .sheet-inner {
+            padding: 4px 16px 28px;
             gap: 12px;
           }
 
+          .app-shell.state-empty .sheet-inner {
+            padding: 4px 16px 16px;
+          }
+
           .map-overlay-top {
-            top: 10px;
-            left: 10px;
-            right: 10px;
+            top: 76px;
+            left: 12px;
+            right: 12px;
+            justify-content: flex-start;
           }
 
           .map-pill {
@@ -2052,45 +2312,6 @@ public final class StyleSheetView {
             grid-template-columns: 1fr;
           }
 
-          /* Mobile empty state: bottom-docked composer over full live map */
-          .app-shell.state-empty .map-stage {
-            height: 100%;
-            min-height: 100%;
-          }
-
-          .app-shell.state-empty .control-sheet {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            top: auto;
-            transform: none;
-            width: 100%;
-            max-width: 100%;
-            min-width: 0;
-            height: auto;
-            max-height: 76%;
-            border: none;
-            border-top: 1px solid var(--border-strong);
-            border-radius: 20px 20px 0 0;
-            margin-top: 0;
-            box-shadow: 0 -10px 28px rgba(17, 17, 19, 0.08);
-            overflow: visible;
-            z-index: 600;
-          }
-
-          .app-shell.state-empty .sheet-grabber {
-            display: flex;
-            justify-content: center;
-            padding: 8px 0 0;
-            flex-shrink: 0;
-          }
-
-          .app-shell.state-empty .sheet-inner {
-            padding: 12px 16px 20px;
-            gap: 12px;
-          }
-
           .app-shell.state-empty .composer-title {
             font-size: 18px;
           }
@@ -2098,93 +2319,154 @@ public final class StyleSheetView {
           .app-shell.state-empty .composer-subtitle {
             font-size: 12px;
           }
-
-          .app-shell.state-empty .autocomplete-menu {
-            top: auto;
-            bottom: calc(100% + 6px);
-            max-height: 220px;
-          }
         }
 
-        /* Apply mobile sheet geometry when PC Phone-Preview mode is toggled */
-        body.phone-preview-mode .control-sheet {
-          width: 100%;
-          min-width: 0;
-          flex: none;
+        /* Apply native spring bottom sheet geometry when PC Phone-Preview mode is toggled */
+        body.phone-preview-mode .app-shell {
+          display: block;
           position: relative;
-          height: 62%;
-          border-right: none;
-          border-top: 1px solid var(--border-strong);
-          border-radius: 20px 20px 0 0;
-          margin-top: -16px;
+          overflow: hidden;
         }
 
+        body.phone-preview-mode .app-shell.state-empty .map-stage,
         body.phone-preview-mode .map-stage {
-          flex: 1 1 auto;
-          height: auto;
-          min-height: 180px;
+          position: absolute;
+          inset: 0;
           width: 100%;
-        }
-
-        body.phone-preview-mode .sheet-grabber {
-          display: flex;
-          justify-content: center;
-          padding: 8px 0 0;
-        }
-
-        body.phone-preview-mode .sheet-grabber-bar {
-          width: 36px;
-          height: 4px;
-          border-radius: 2px;
-          background-color: var(--border-strong);
-        }
-
-        body.phone-preview-mode .sheet-inner {
-          padding: 12px 16px 24px;
-          gap: 12px;
-        }
-
-        body.phone-preview-mode .map-stat-hide-sm {
-          display: none;
-        }
-
-        /* Desktop Phone-Preview empty state: bottom-docked composer matching real mobile */
-        body.phone-preview-mode .app-shell.state-empty .map-stage {
           height: 100%;
           min-height: 100%;
+          flex: none;
         }
 
-        body.phone-preview-mode .app-shell.state-empty .control-sheet {
+        body.phone-preview-mode .sheet-backdrop {
+          display: block;
+          position: absolute;
+          inset: 0;
+          z-index: 480;
+          background-color: rgba(17, 17, 19, 0.34);
+          opacity: 0;
+          pointer-events: none;
+          will-change: opacity, backdrop-filter;
+        }
+
+        body.phone-preview-mode .sheet-reopen-btn {
+          position: absolute;
+          bottom: 20px;
+          left: 50%;
+          transform: translate3d(-50%, 16px, 0);
+          z-index: 520;
+          height: 44px;
+          padding: 0 20px;
+          border-radius: 9999px;
+          background-color: var(--bg-ink);
+          color: #FFFFFF;
+          font-size: 13px;
+          font-weight: 500;
+          box-shadow: 0 8px 24px rgba(17, 17, 19, 0.18);
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 260ms cubic-bezier(0.32, 0.72, 0, 1), background-color 140ms var(--ease-out);
+        }
+
+        body.phone-preview-mode .sheet-reopen-btn.visible {
+          opacity: 1;
+          pointer-events: auto;
+          transform: translate3d(-50%, 0, 0);
+        }
+
+        body.phone-preview-mode .sheet-reopen-pill-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background-color: var(--accent);
+          flex-shrink: 0;
+        }
+
+        body.phone-preview-mode .app-shell.state-empty .control-sheet,
+        body.phone-preview-mode .control-sheet {
           position: absolute;
           left: 0;
           right: 0;
           bottom: 0;
           top: auto;
-          transform: none;
           width: 100%;
           max-width: 100%;
           min-width: 0;
-          height: auto;
-          max-height: 76%;
+          height: 90%;
+          max-height: 90%;
           border: none;
+          border-right: none;
           border-top: 1px solid var(--border-strong);
           border-radius: 20px 20px 0 0;
           margin-top: 0;
-          box-shadow: 0 -10px 28px rgba(17, 17, 19, 0.08);
-          overflow: visible;
+          background-color: var(--bg-surface);
+          box-shadow: 0 -10px 32px rgba(17, 17, 19, 0.12);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
           z-index: 600;
+          will-change: transform;
+          transform: translate3d(0, 0, 0);
+          touch-action: pan-y;
         }
 
-        body.phone-preview-mode .app-shell.state-empty .sheet-grabber {
+        body.phone-preview-mode .app-shell.state-empty .sheet-scroll,
+        body.phone-preview-mode .sheet-scroll {
+          overflow-y: auto;
+          overscroll-behavior-y: contain;
+        }
+
+        body.phone-preview-mode .control-sheet:not(.snap-full) .sheet-scroll,
+        body.phone-preview-mode .control-sheet.is-dragging .sheet-scroll {
+          overflow-y: hidden;
+          touch-action: none;
+        }
+
+        body.phone-preview-mode .app-shell.state-empty .sheet-grabber,
+        body.phone-preview-mode .sheet-grabber {
           display: flex;
+          align-items: center;
           justify-content: center;
-          padding: 8px 0 0;
+          padding: 12px 0;
           flex-shrink: 0;
+          cursor: grab;
+          touch-action: none;
+          user-select: none;
+          -webkit-user-select: none;
+        }
+
+        body.phone-preview-mode .sheet-grabber:active {
+          cursor: grabbing;
+        }
+
+        body.phone-preview-mode .sheet-grabber-bar {
+          width: 36px;
+          height: 4px;
+          border-radius: 9999px;
+          background-color: rgba(17, 17, 19, 0.22);
+          transition: background-color 150ms cubic-bezier(0.32, 0.72, 0, 1), width 150ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        body.phone-preview-mode .control-sheet.is-dragging .sheet-grabber-bar {
+          width: 44px;
+          background-color: rgba(17, 17, 19, 0.38);
+        }
+
+        body.phone-preview-mode .app-shell.state-empty .sheet-inner,
+        body.phone-preview-mode .sheet-inner {
+          padding: 4px 16px 28px;
+          gap: 12px;
         }
 
         body.phone-preview-mode .app-shell.state-empty .sheet-inner {
-          padding: 12px 16px 20px;
-          gap: 12px;
+          padding: 4px 16px 16px;
+        }
+
+        body.phone-preview-mode .map-stat-hide-sm {
+          display: none;
         }
 
         body.phone-preview-mode .app-shell.state-empty .composer-title {
@@ -2193,12 +2475,6 @@ public final class StyleSheetView {
 
         body.phone-preview-mode .app-shell.state-empty .composer-subtitle {
           font-size: 12px;
-        }
-
-        body.phone-preview-mode .app-shell.state-empty .autocomplete-menu {
-          top: auto;
-          bottom: calc(100% + 6px);
-          max-height: 220px;
         }
         """;
   }

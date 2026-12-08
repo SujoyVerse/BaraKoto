@@ -62,9 +62,9 @@ public final class MainPageView {
             </nav>
 
             <div class="topbar-actions">
-              <button type="button" class="btn-outline" id="mobile-districts-trigger" title="৬৪ জেলা">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-                <span>৬৪ জেলা</span>
+              <button type="button" class="btn-outline" id="mobile-districts-trigger" title="৬৪ জেলার তালিকা" aria-label="৬৪ জেলার তালিকা">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+                <span class="mobile-action-label">৬৪ জেলা</span>
               </button>
 
               <button type="button" class="btn-outline hide-mobile" id="toggle-phone-view-btn" title="মোবাইল ও পিসি প্রিভিউ পরিবর্তন">
@@ -72,9 +72,10 @@ public final class MainPageView {
                 <span id="phone-view-label">ফোন ভিউ</span>
               </button>
 
-              <button type="button" class="btn-gps" id="locate-me-btn">
-                <span class="gps-dot"></span>
-                <span>আমার অবস্থান</span>
+              <button type="button" class="btn-gps" id="locate-me-btn" title="আমার অবস্থান" aria-label="আমার বর্তমান অবস্থান">
+                <span class="gps-dot" aria-hidden="true"></span>
+                <svg class="gps-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg>
+                <span class="mobile-action-label">আমার অবস্থান</span>
               </button>
             </div>
           </header>
@@ -83,10 +84,20 @@ public final class MainPageView {
           <main class="workspace-outer">
             <div class="app-shell state-empty" id="app-shell">
 
-              <!-- CONTROL PANEL / COMPOSER / BOTTOM SHEET -->
-              <section class="control-sheet" aria-label="ভাড়া ও গন্তব্য প্যানেল">
-                <div class="sheet-grabber"><div class="sheet-grabber-bar"></div></div>
+              <!-- MOBILE DYNAMIC BACKDROP OVERLAY -->
+              <div class="sheet-backdrop" id="sheet-backdrop" aria-hidden="true"></div>
 
+              <!-- FLOATING REOPEN PILL WHEN BOTTOM SHEET IS CLOSED -->
+              <button type="button" class="sheet-reopen-btn" id="sheet-reopen-btn" aria-label="প্যানেল খুলুন">
+                <span class="sheet-reopen-pill-dot" aria-hidden="true"></span>
+                <span id="sheet-reopen-label">রুট ও ভাড়া দেখুন</span>
+              </button>
+
+              <!-- CONTROL PANEL / COMPOSER / NATIVE-SPRING BOTTOM SHEET -->
+              <section class="control-sheet" id="control-sheet" aria-label="ভাড়া ও গন্তব্য প্যানেল">
+                <div class="sheet-grabber" id="sheet-grabber" role="button" tabindex="0" aria-label="শিট টেনে ছোট বা বড় করুন" aria-expanded="false"><div class="sheet-grabber-bar"></div></div>
+
+                <div class="sheet-scroll" id="sheet-scroll">
                 <div class="sheet-inner">
                   <div class="composer-header" id="composer-header">
                     <h1 class="composer-title">কোথায় যেতে চান</h1>
@@ -106,7 +117,7 @@ public final class MainPageView {
                         <div class="input-box" id="origin-box">
                           <span class="input-tag">শুরু</span>
                           <input type="text" class="place-input" id="origin-input" autocomplete="off" placeholder="কোথা থেকে যাত্রা?" />
-                          <button type="button" class="input-icon-btn gps-inline" id="origin-gps-btn" title="বর্তমান জিপিএস অবস্থান নিন">
+                          <button type="button" class="input-icon-btn gps-inline" id="origin-gps-btn" title="বর্তমান জিপিএস অবস্থান নিন" aria-label="বর্তমান জিপিএস অবস্থান নিন">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg>
                           </button>
                           <div class="autocomplete-menu" id="origin-ac"></div>
@@ -115,15 +126,28 @@ public final class MainPageView {
                         <div class="input-box" id="dest-box">
                           <span class="input-tag">গন্তব্য</span>
                           <input type="text" class="place-input" id="dest-input" autocomplete="off" placeholder="কোথায় যেতে চান? (যেমন: মতিঝিল, সিলেট)" />
-                          <button type="button" class="input-icon-btn" id="dest-clear-btn" title="মুছুন">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                          </button>
                           <div class="autocomplete-menu" id="dest-ac"></div>
                         </div>
                       </div>
 
-                      <button type="button" class="swap-btn" id="swap-route-btn" title="শুরু ও গন্তব্য অদলবদল করুন">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>
+                      <div class="route-side-actions">
+                        <button type="button" class="swap-btn" id="swap-route-btn" title="শুরু ও গন্তব্য অদলবদল করুন" aria-label="শুরু ও গন্তব্য অদলবদল করুন">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>
+                        </button>
+                        <button type="button" class="reset-route-btn" id="reset-route-btn" title="সব মুছে নতুন রুট দিন" aria-label="রুট রিসেট করুন">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="map-pick-row" role="group" aria-label="ম্যাপ থেকে নির্বাচন">
+                      <button type="button" class="map-pick-pill origin-pick" id="origin-map-btn" title="ম্যাপ থেকে শুরুর স্থান দিন">
+                        <span class="pick-marker-dot" aria-hidden="true"></span>
+                        <span>ম্যাপে শুরু</span>
+                      </button>
+                      <button type="button" class="map-pick-pill dest-pick" id="dest-map-btn" title="ম্যাপ থেকে গন্তব্য দিন">
+                        <span class="pick-marker-sq" aria-hidden="true"></span>
+                        <span>ম্যাপে গন্তব্য</span>
                       </button>
                     </div>
                   </div>
@@ -208,6 +232,7 @@ public final class MainPageView {
                   <div id="breakdown-container"></div>
                   </div>
                 </div>
+                </div>
               </section>
 
               <!-- INTERACTIVE BANGLADESH ROAD MAP -->
@@ -230,17 +255,6 @@ public final class MainPageView {
                         <span class="map-stat-value" id="map-fast-time">-- মিনিট</span>
                       </div>
                     </div>
-                  </div>
-
-                  <div class="map-pin-toolbar" aria-label="ম্যাপ থেকে স্থান নির্বাচন">
-                    <button type="button" class="pin-mode-btn" id="pin-origin-btn" title="ম্যাপে ক্লিক করে শুরুর স্থান দিন">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                      <span>শুরু পিন</span>
-                    </button>
-                    <button type="button" class="pin-mode-btn" id="pin-dest-btn" title="ম্যাপে ক্লিক করে গন্তব্য দিন">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
-                      <span>গন্তব্য পিন</span>
-                    </button>
                   </div>
                 </div>
 

@@ -11,6 +11,10 @@ public final class ClientScriptView {
     }
 
     public static String renderJs() {
+        return renderCoreScript() + renderBottomSheetAndBootScript();
+    }
+
+    private static String renderCoreScript() {
         return """
                 (function () {
                   'use strict';
@@ -49,14 +53,17 @@ public final class ClientScriptView {
 
                   L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-                  const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                  const baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     maxZoom: 19,
+                    maxNativeZoom: 19,
+                    detectRetina: true,
                     attribution: '&copy; OpenStreetMap বাংলাদেশ'
                   }).addTo(map);
 
-                  osmLayer.on('tileerror', function () {
-                    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-                      maxZoom: 19
+                  baseLayer.on('tileerror', function () {
+                    L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+                      maxZoom: 19,
+                      detectRetina: true
                     }).addTo(map);
                   });
 
@@ -68,6 +75,12 @@ public final class ClientScriptView {
 
                   // DOM references
                   const appShellEl = document.getElementById('app-shell');
+                  const sheetEl = document.getElementById('control-sheet');
+                  const sheetGrabber = document.getElementById('sheet-grabber');
+                  const sheetScroll = document.getElementById('sheet-scroll');
+                  const sheetBackdrop = document.getElementById('sheet-backdrop');
+                  const sheetReopenBtn = document.getElementById('sheet-reopen-btn');
+                  const sheetReopenLabel = document.getElementById('sheet-reopen-label');
                   const originInput = document.getElementById('origin-input');
                   const destInput = document.getElementById('dest-input');
                   const composerStudentBtn = document.getElementById('composer-student-btn');
@@ -357,7 +370,7 @@ public final class ClientScriptView {
                       ? `<div class="plan-tabs-row" role="tablist">
                           ${plans.map((pl, idx) => `
                             <button type="button" class="plan-option-tab ${idx === state.selectedPlanIndex ? 'active' : ''}" data-pidx="${idx}">
-                              <span>অপশন ${toBn(idx + 1)}: ${escapeHtml(pl.badgeBn)}</span>
+                              <span>${escapeHtml(pl.badgeBn)}</span>
                             </button>
                           `).join('')}
                         </div>`
@@ -415,15 +428,15 @@ public final class ClientScriptView {
 
                         const isTrainLeg = leg.modeCode === 'train';
                         const chipPrompt = isTrainLeg
-                          ? `উপলব্ধ আন্তঃনগর ট্রেন (${toBn(buses.length)}টি) — ট্রেনের নামে ক্লিক করে স্টেশন তালিকা দেখুন:`
-                          : `উপলব্ধ সব বাস (${toBn(buses.length)}টি) — বাসের নামে ক্লিক করে স্টপেজ দেখুন:`;
+                          ? `ট্রেন (${toBn(buses.length)}টি)`
+                          : `বাস (${toBn(buses.length)}টি)`;
                         busesBlockHtml = `<div class="bus-chips-block">
                           <span class="bus-chips-caption">${chipPrompt}</span>
                           <div class="bus-chips-list">${chipsHtml}</div>
                           ${expandedDrawerHtml}
                         </div>`;
                       } else if (leg.intermediateStopsBn && leg.intermediateStopsBn.length > 0) {
-                        busesBlockHtml = `<div class="bus-chips-caption">মধ্যবর্তী স্টেশন/স্টপেজ: ${escapeHtml(leg.intermediateStopsBn.join(' → '))}</div>`;
+                        busesBlockHtml = `<div class="bus-chips-caption">স্টেশন: ${escapeHtml(leg.intermediateStopsBn.join(' → '))}</div>`;
                       }
 
                       // Transfer banner if there is a next leg
@@ -431,7 +444,7 @@ public final class ClientScriptView {
                       const transferBannerHtml = nextLeg
                         ? `<div class="transfer-alert-bar">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-                            <span>পরিবর্তন পয়েন্ট: <strong>${escapeHtml(leg.toStopBn)}</strong> — এখানে নেমে পরবর্তী বাহনে (${escapeHtml(nextLeg.vehicleLabelBn)}) উঠুন</span>
+                            <span>বদল: <strong>${escapeHtml(leg.toStopBn)}</strong> → ${escapeHtml(nextLeg.vehicleLabelBn)}</span>
                           </div>`
                         : '';
 
@@ -445,7 +458,6 @@ public final class ClientScriptView {
                               <div>
                                 <div class="step-role-wrap">
                                   <img src="${escapeHtml(leg.iconUrl || '/images/vehicles/walk.jpg')}" alt="${escapeHtml(leg.vehicleLabelBn)}" class="step-mini-3d" />
-                                  <span class="step-role-tag ${isFeeder ? 'accent-role' : ''}">${escapeHtml(leg.legRoleBn)}</span>
                                   <span style="font-size:12px; color:var(--text-secondary); font-weight:500;">${escapeHtml(leg.vehicleLabelBn)}</span>
                                 </div>
                                 <div class="step-endpoints" style="margin-top:4px;">
@@ -457,7 +469,6 @@ public final class ClientScriptView {
                                 <div class="step-dist-val">${escapeHtml(leg.distanceBn)} · ${escapeHtml(leg.durationBn)}</div>
                               </div>
                             </div>
-                            <div class="step-instruction">${escapeHtml(leg.instructionBn)}</div>
                             ${busesBlockHtml}
                           </div>
                         </div>
@@ -468,10 +479,10 @@ public final class ClientScriptView {
                       <div class="journey-card-head">
                         <div class="journey-head-title">
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
-                          <span>কীভাবে যাবেন — বাস ও ধাপভিত্তিক রুট গাইড</span>
+                          <span>কীভাবে যাবেন</span>
                         </div>
                         <span class="v-tag ${activePlan.hasDirectBus ? 'accent-tag' : ''}">
-                          ${activePlan.legs.length === 1 ? 'সরাসরি ১ ধাপে' : toBn(activePlan.legs.length) + ' ধাপে যাত্রা'}
+                          ${activePlan.legs.length === 1 ? 'সরাসরি' : toBn(activePlan.legs.length) + ' ধাপ'}
                         </span>
                       </div>
 
@@ -480,11 +491,10 @@ public final class ClientScriptView {
                       <div class="plan-summary-strip">
                         <div class="plan-sum-left">
                           <span class="plan-sum-title">${escapeHtml(activePlan.titleBn)}</span>
-                          <span class="plan-sum-sub">${escapeHtml(activePlan.summaryBn)}</span>
                         </div>
                         <div class="plan-sum-right">
                           <div class="plan-sum-fare">${escapeHtml(activePlan.activeTotalFareBn)}</div>
-                          <div class="plan-sum-dur">মোট ~${escapeHtml(activePlan.totalDurationBn)}</div>
+                          <div class="plan-sum-dur">~${escapeHtml(activePlan.totalDurationBn)}</div>
                         </div>
                       </div>
 
@@ -766,6 +776,9 @@ public final class ClientScriptView {
                       syncInputsFromState();
                       syncStudentModeUi();
                       renderFareResults();
+                      if (typeof bottomSheet !== 'undefined' && bottomSheet.isActive()) {
+                        bottomSheet.snapTo('half');
+                      }
                       setTimeout(() => {
                         map.invalidateSize();
                         renderMapRoute(data);
@@ -825,6 +838,9 @@ public final class ClientScriptView {
                     }
 
                     inputEl.addEventListener('focus', () => {
+                      if (typeof bottomSheet !== 'undefined' && bottomSheet.isActive()) {
+                        bottomSheet.snapTo('full');
+                      }
                       runQuery(inputEl.value.trim());
                     });
 
@@ -841,11 +857,54 @@ public final class ClientScriptView {
                   setupAutocomplete(originInput, originAc, true);
                   setupAutocomplete(destInput, destAc, false);
 
-                  document.getElementById('dest-clear-btn').addEventListener('click', () => {
+                  function resetAllRouteState() {
+                    state.origin = null;
                     state.destination = null;
-                    destInput.value = '';
-                    destInput.focus();
-                  });
+                    currentResponse = null;
+                    state.selectedPlanIndex = 0;
+                    state.expandedBusKey = null;
+                    state.showFullRouteForKey = false;
+                    state.selectedVehicleId = null;
+                    setPinMode(null);
+
+                    if (originAc) originAc.classList.remove('open');
+                    if (destAc) destAc.classList.remove('open');
+
+                    syncInputsFromState();
+                    updateShellMode();
+                    syncStudentModeUi();
+
+                    clearRouteLayers();
+                    clearTransferMarkers();
+                    if (originMarker) { map.removeLayer(originMarker); originMarker = null; }
+                    if (destMarker) { map.removeLayer(destMarker); destMarker = null; }
+                    if (gpsCircle) { map.removeLayer(gpsCircle); gpsCircle = null; }
+
+                    const walkBannerEl = document.getElementById('walk-directive-banner');
+                    if (walkBannerEl) walkBannerEl.classList.remove('visible');
+                    if (studentBanner) studentBanner.classList.remove('visible');
+                    if (journeyContainerEl) journeyContainerEl.innerHTML = '';
+                    if (vehicleListEl) vehicleListEl.innerHTML = '';
+                    if (breakdownEl) breakdownEl.innerHTML = '';
+
+                    if (typeof bottomSheet !== 'undefined' && bottomSheet.isActive()) {
+                      bottomSheet.snapTo('half');
+                    }
+                    setTimeout(() => {
+                      map.invalidateSize();
+                      map.setView([23.777, 90.389], 12);
+                    }, 80);
+
+                    showToast('রুট রিসেট করা হয়েছে');
+                    if (originInput && (typeof bottomSheet === 'undefined' || !bottomSheet.isActive())) {
+                      originInput.focus();
+                    }
+                  }
+
+                  const resetRouteBtn = document.getElementById('reset-route-btn');
+                  if (resetRouteBtn) {
+                    resetRouteBtn.addEventListener('click', resetAllRouteState);
+                  }
 
                   document.getElementById('swap-route-btn').addEventListener('click', () => {
                     if (!state.origin && !state.destination) return;
@@ -1021,22 +1080,28 @@ public final class ClientScriptView {
                   document.getElementById('locate-me-btn').addEventListener('click', locateCurrentUser);
                   document.getElementById('origin-gps-btn').addEventListener('click', locateCurrentUser);
 
-                  const pinOriginBtn = document.getElementById('pin-origin-btn');
-                  const pinDestBtn = document.getElementById('pin-dest-btn');
+                  const pinOriginBtn = document.getElementById('origin-map-btn');
+                  const pinDestBtn = document.getElementById('dest-map-btn');
 
                   function setPinMode(mode) {
                     state.pinMode = state.pinMode === mode ? null : mode;
-                    pinOriginBtn.classList.toggle('active', state.pinMode === 'origin');
-                    pinDestBtn.classList.toggle('active', state.pinMode === 'dest');
+                    if (pinOriginBtn) pinOriginBtn.classList.toggle('active', state.pinMode === 'origin');
+                    if (pinDestBtn) pinDestBtn.classList.toggle('active', state.pinMode === 'dest');
                     if (state.pinMode === 'origin') {
-                      showToast('শুরুর স্থান সেট করতে বাংলাদেশের ম্যাপের যেকোনো রাস্তায় ক্লিক করুন');
+                      if (typeof bottomSheet !== 'undefined' && bottomSheet.isActive()) {
+                        bottomSheet.snapTo('peek');
+                      }
+                      showToast('ম্যাপে ক্লিক করে শুরুর স্থান দিন');
                     } else if (state.pinMode === 'dest') {
-                      showToast('গন্তব্য সেট করতে বাংলাদেশের ম্যাপের যেকোনো স্থানে ক্লিক করুন');
+                      if (typeof bottomSheet !== 'undefined' && bottomSheet.isActive()) {
+                        bottomSheet.snapTo('peek');
+                      }
+                      showToast('ম্যাপে ক্লিক করে গন্তব্য দিন');
                     }
                   }
 
-                  pinOriginBtn.addEventListener('click', () => setPinMode('origin'));
-                  pinDestBtn.addEventListener('click', () => setPinMode('dest'));
+                  if (pinOriginBtn) pinOriginBtn.addEventListener('click', () => setPinMode('origin'));
+                  if (pinDestBtn) pinDestBtn.addEventListener('click', () => setPinMode('dest'));
 
                   map.on('click', async (e) => {
                     const targetMode = state.pinMode || (!state.origin ? 'origin' : 'dest');
@@ -1084,6 +1149,9 @@ public final class ClientScriptView {
                     document.body.classList.toggle('phone-preview-mode', state.phonePreview);
                     phoneViewBtn.classList.toggle('active-mode', state.phonePreview);
                     phoneViewLabel.textContent = state.phonePreview ? 'পিসি ভিউ' : 'ফোন ভিউ';
+                    if (typeof bottomSheet !== 'undefined') {
+                      bottomSheet.syncMode(true);
+                    }
                     setTimeout(() => {
                       map.invalidateSize();
                       if (currentResponse) {
@@ -1235,12 +1303,461 @@ public final class ClientScriptView {
                       showToast('নেটওয়ার্ক ত্রুটি');
                     }
                   });
+                """;
+    }
+
+    private static String renderBottomSheetAndBootScript() {
+        return """
+                  // =====================================================================
+                  // NATIVE SPRING-PHYSICS BOTTOM SHEET CONTROLLER (MOBILE & PHONE PREVIEW)
+                  // Real damped spring (stiffness: 350, damping: 32, mass: 0.8),
+                  // multi-stage snaps (peek 25%, half 50%, full 90%, closed), velocity flick,
+                  // rubber-banding past top, scroll-vs-drag hand-off, dynamic backdrop & ARIA
+                  // =====================================================================
+                  const bottomSheet = (function () {
+                    const STIFFNESS = 350;
+                    const DAMPING = 32;
+                    const MASS = 0.8;
+
+                    let currentSnap = 'half';
+                    let currentY = 0;
+                    let velocityY = 0;
+                    let rafId = null;
+
+                    let isDragging = false;
+                    let dragMode = null; // 'pending' | 'sheet' | 'scroll'
+                    let startedOnGrabber = false;
+                    let startClientY = 0;
+                    let lastClientY = 0;
+                    let dragStartY = 0;
+                    let maxMoveDist = 0;
+                    let lastDragEndAt = 0;
+                    let samples = [];
+
+                    function isActive() {
+                      return window.innerWidth <= 920 || state.phonePreview;
+                    }
+
+                    function getMetrics() {
+                      const H = (appShellEl && appShellEl.clientHeight)
+                        ? appShellEl.clientHeight
+                        : Math.max(400, window.innerHeight - 52);
+                      const ratio = window.innerWidth <= 920 ? 0.88 : 0.90;
+                      const sheetH = Math.round(H * ratio);
+                      const full = 0;
+                      const closed = sheetH + 32;
+
+                      if (!currentResponse) {
+                        const grabberH = sheetGrabber ? sheetGrabber.offsetHeight : 28;
+                        const innerEl = sheetScroll ? sheetScroll.querySelector('.sheet-inner') : null;
+                        const contentH = grabberH + (innerEl ? innerEl.scrollHeight : 280);
+                        const emptyVisibleH = clamp(Math.ceil(contentH), 180, Math.round(H * 0.65));
+                        const half = Math.max(0, sheetH - emptyVisibleH);
+                        const peekVisibleH = Math.min(Math.round(H * 0.22), Math.max(112, emptyVisibleH - 96));
+                        const peek = Math.max(half + 48, sheetH - peekVisibleH);
+                        return { H, sheetH, full, half, peek, closed };
+                      }
+
+                      const half = Math.max(0, sheetH - Math.round(H * 0.50));
+                      const peek = Math.max(0, sheetH - Math.round(H * 0.25));
+                      return { H, sheetH, full, half, peek, closed };
+                    }
+
+                    function clamp(v, lo, hi) {
+                      return Math.max(lo, Math.min(hi, v));
+                    }
+
+                    function applyRubberBand(rawY, closedY) {
+                      if (rawY < 0) {
+                        return -(1 - 1 / (Math.abs(rawY) * 0.0045 + 1)) * 56;
+                      }
+                      if (rawY > closedY) {
+                        return closedY + (1 - 1 / ((rawY - closedY) * 0.005 + 1)) * 24;
+                      }
+                      return rawY;
+                    }
+
+                    function updateBackdropForY(y) {
+                      if (!sheetBackdrop) return;
+                      if (!isActive()) {
+                        sheetBackdrop.style.opacity = '0';
+                        sheetBackdrop.style.backdropFilter = 'none';
+                        sheetBackdrop.style.webkitBackdropFilter = 'none';
+                        sheetBackdrop.style.pointerEvents = 'none';
+                        return;
+                      }
+                      const { half } = getMetrics();
+                      const progress = clamp((half - y) / Math.max(1, half), 0, 1);
+                      const blurPx = (progress * 4).toFixed(2);
+                      sheetBackdrop.style.opacity = (progress * 0.9).toFixed(3);
+                      sheetBackdrop.style.backdropFilter = progress > 0.02 ? ('blur(' + blurPx + 'px)') : 'none';
+                      sheetBackdrop.style.webkitBackdropFilter = sheetBackdrop.style.backdropFilter;
+                      sheetBackdrop.style.pointerEvents = progress > 0.08 ? 'auto' : 'none';
+                    }
+
+                    function applyFrame(y) {
+                      currentY = y;
+                      if (sheetEl) {
+                        sheetEl.style.transform = 'translate3d(0, ' + y.toFixed(2) + 'px, 0)';
+                      }
+                      updateBackdropForY(y);
+                    }
+
+                    function syncClassesAndAria(snapName) {
+                      if (!sheetEl) return;
+                      sheetEl.classList.remove('snap-full', 'snap-half', 'snap-peek', 'snap-closed');
+                      sheetEl.classList.add('snap-' + snapName);
+                      sheetEl.setAttribute('role', 'dialog');
+                      sheetEl.setAttribute('aria-modal', snapName === 'full' ? 'true' : 'false');
+                      if (sheetGrabber) {
+                        sheetGrabber.setAttribute('aria-expanded', snapName === 'full' ? 'true' : 'false');
+                      }
+                      if (sheetReopenBtn) {
+                        const isClosed = snapName === 'closed';
+                        sheetReopenBtn.classList.toggle('visible', isClosed);
+                        if (sheetReopenLabel) {
+                          sheetReopenLabel.textContent = currentResponse ? 'রুট ও ভাড়া দেখুন' : 'কোথায় যেতে চান?';
+                        }
+                      }
+                    }
+
+                    function clearDesktopTransforms() {
+                      if (rafId) {
+                        cancelAnimationFrame(rafId);
+                        rafId = null;
+                      }
+                      velocityY = 0;
+                      isDragging = false;
+                      if (sheetEl) {
+                        sheetEl.classList.remove('snap-full', 'snap-half', 'snap-peek', 'snap-closed', 'is-dragging');
+                        sheetEl.style.transform = '';
+                        sheetEl.removeAttribute('role');
+                        sheetEl.removeAttribute('aria-modal');
+                      }
+                      if (sheetGrabber) {
+                        sheetGrabber.removeAttribute('aria-expanded');
+                      }
+                      if (sheetReopenBtn) {
+                        sheetReopenBtn.classList.remove('visible');
+                      }
+                      updateBackdropForY(9999);
+                    }
+
+                    function snapTo(snapName, initialVelocity, options) {
+                      if (!isActive()) {
+                        clearDesktopTransforms();
+                        return;
+                      }
+                      if (rafId) {
+                        cancelAnimationFrame(rafId);
+                        rafId = null;
+                      }
+                      currentSnap = snapName;
+                      syncClassesAndAria(snapName);
+
+                      const metrics = getMetrics();
+                      const target = metrics[snapName];
+                      if (options && options.immediate) {
+                        velocityY = 0;
+                        applyFrame(target);
+                        return;
+                      }
+
+                      let vel = clamp(initialVelocity !== undefined ? initialVelocity : velocityY, -4200, 4200);
+                      let lastTime = performance.now();
+                      const STEP = 0.004;
+
+                      function tick(now) {
+                        if (!isActive() || isDragging) {
+                          rafId = null;
+                          return;
+                        }
+                        let dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+                        lastTime = now;
+                        let x = currentY;
+                        const dest = getMetrics()[currentSnap];
+                        while (dt > 0) {
+                          const h = Math.min(STEP, dt);
+                          const force = -STIFFNESS * (x - dest) - DAMPING * vel;
+                          vel += (force / MASS) * h;
+                          x += vel * h;
+                          dt -= h;
+                        }
+                        velocityY = vel;
+                        applyFrame(x);
+
+                        if (Math.abs(x - dest) < 0.35 && Math.abs(vel) < 6) {
+                          velocityY = 0;
+                          applyFrame(dest);
+                          rafId = null;
+                          return;
+                        }
+                        rafId = requestAnimationFrame(tick);
+                      }
+                      rafId = requestAnimationFrame(tick);
+                    }
+
+                    function pushSample(y) {
+                      const now = performance.now();
+                      samples.push({ y: y, t: now });
+                      while (samples.length > 1 && now - samples[0].t > 95) {
+                        samples.shift();
+                      }
+                    }
+
+                    function computeVelocityY() {
+                      if (samples.length < 2) return 0;
+                      const first = samples[0];
+                      const last = samples[samples.length - 1];
+                      const dt = (last.t - first.t) / 1000;
+                      if (dt <= 0.004) return 0;
+                      return (last.y - first.y) / dt;
+                    }
+
+                    function resolveTargetSnap(releaseY, vy) {
+                      const { full, half, peek, closed } = getMetrics();
+                      if (vy > 1350 && releaseY > half - 24) {
+                        return 'closed';
+                      }
+                      if (vy > 480) {
+                        if (releaseY < half - 20) return 'half';
+                        if (releaseY < peek - 20) return 'peek';
+                        return 'closed';
+                      }
+                      if (vy < -1500) {
+                        return 'full';
+                      }
+                      if (vy < -480) {
+                        if (releaseY > peek + 20) return 'peek';
+                        if (releaseY > half + 20) return 'half';
+                        return 'full';
+                      }
+                      if (releaseY > peek + (closed - peek) * 0.45) {
+                        return 'closed';
+                      }
+                      const candidates = [
+                        { name: 'full', d: Math.abs(releaseY - full) },
+                        { name: 'half', d: Math.abs(releaseY - half) },
+                        { name: 'peek', d: Math.abs(releaseY - peek) }
+                      ];
+                      candidates.sort((a, b) => a.d - b.d);
+                      return candidates[0].name;
+                    }
+
+                    function beginDrag(clientY, targetEl, fromMouse) {
+                      if (!isActive() || !sheetEl) return false;
+                      startedOnGrabber = Boolean(targetEl && targetEl.closest('.sheet-grabber'));
+                      if (!startedOnGrabber && fromMouse) return false;
+                      if (!startedOnGrabber && targetEl && targetEl.closest('input, textarea, select, .autocomplete-menu, .input-icon-btn, .route-side-actions, .map-pick-row, .composer-actions')) {
+                        return false;
+                      }
+                      if (rafId) {
+                        cancelAnimationFrame(rafId);
+                        rafId = null;
+                      }
+                      isDragging = true;
+                      startClientY = clientY;
+                      lastClientY = clientY;
+                      dragStartY = currentY;
+                      maxMoveDist = 0;
+                      velocityY = 0;
+                      samples = [];
+                      pushSample(currentY);
+
+                      if (startedOnGrabber || currentSnap !== 'full') {
+                        dragMode = 'sheet';
+                        sheetEl.classList.add('is-dragging');
+                      } else {
+                        dragMode = 'pending';
+                      }
+                      return true;
+                    }
+
+                    function moveDrag(clientY, rawEvent) {
+                      if (!isDragging || !isActive()) return;
+                      const totalDy = clientY - startClientY;
+                      const stepDy = clientY - lastClientY;
+                      lastClientY = clientY;
+                      maxMoveDist = Math.max(maxMoveDist, Math.abs(totalDy));
+
+                      if (dragMode === 'pending') {
+                        if (Math.abs(totalDy) < 5) return;
+                        const canPullDown = totalDy > 0 && (!sheetScroll || sheetScroll.scrollTop <= 0);
+                        if (canPullDown) {
+                          dragMode = 'sheet';
+                          startClientY = clientY;
+                          dragStartY = currentY;
+                          if (sheetEl) sheetEl.classList.add('is-dragging');
+                        } else {
+                          dragMode = 'scroll';
+                          return;
+                        }
+                      }
+
+                      if (dragMode === 'scroll') {
+                        if (stepDy > 0 && (!sheetScroll || sheetScroll.scrollTop <= 0)) {
+                          dragMode = 'sheet';
+                          startClientY = clientY;
+                          dragStartY = currentY;
+                          samples = [];
+                          pushSample(currentY);
+                          if (sheetEl) sheetEl.classList.add('is-dragging');
+                        } else {
+                          return;
+                        }
+                      }
+
+                      if (dragMode === 'sheet') {
+                        if (rawEvent && rawEvent.cancelable) {
+                          rawEvent.preventDefault();
+                        }
+                        const { closed } = getMetrics();
+                        const nextY = applyRubberBand(dragStartY + (clientY - startClientY), closed);
+                        applyFrame(nextY);
+                        pushSample(nextY);
+                      }
+                    }
+
+                    function endDrag() {
+                      if (!isDragging) return;
+                      const wasSheetDrag = dragMode === 'sheet';
+                      const moved = maxMoveDist;
+                      isDragging = false;
+                      dragMode = null;
+                      if (sheetEl) sheetEl.classList.remove('is-dragging');
+
+                      if (!wasSheetDrag || moved < 5) {
+                        return;
+                      }
+                      lastDragEndAt = performance.now();
+                      const vy = computeVelocityY();
+                      const targetSnap = resolveTargetSnap(currentY, vy);
+                      snapTo(targetSnap, vy);
+                    }
+
+                    function dismissFromKeyboardOrBackdrop() {
+                      if (!isActive()) return;
+                      if (currentSnap === 'full') {
+                        snapTo('half', 200);
+                      } else if (currentSnap !== 'closed') {
+                        snapTo('closed', 600);
+                        if (sheetReopenBtn) {
+                          setTimeout(() => sheetReopenBtn.focus({ preventScroll: true }), 80);
+                        }
+                      }
+                    }
+
+                    if (sheetEl) {
+                      sheetEl.addEventListener('touchstart', (e) => {
+                        if (e.touches.length !== 1) return;
+                        beginDrag(e.touches[0].clientY, e.target, false);
+                      }, { passive: true });
+
+                      sheetEl.addEventListener('touchmove', (e) => {
+                        if (!isDragging || e.touches.length !== 1) return;
+                        moveDrag(e.touches[0].clientY, e);
+                      }, { passive: false });
+
+                      sheetEl.addEventListener('touchend', endDrag, { passive: true });
+                      sheetEl.addEventListener('touchcancel', endDrag, { passive: true });
+                    }
+
+                    if (sheetGrabber) {
+                      sheetGrabber.addEventListener('mousedown', (e) => {
+                        if (e.button !== 0 || !isActive()) return;
+                        if (beginDrag(e.clientY, sheetGrabber, true)) {
+                          e.preventDefault();
+                        }
+                      });
+                      sheetGrabber.addEventListener('click', () => {
+                        if (!isActive() || performance.now() - lastDragEndAt < 250) return;
+                        if (currentSnap === 'peek') snapTo('half');
+                        else if (currentSnap === 'half') snapTo('full');
+                        else snapTo('half');
+                      });
+                      sheetGrabber.addEventListener('keydown', (e) => {
+                        if (!isActive()) return;
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (currentSnap === 'peek') snapTo('half');
+                          else if (currentSnap === 'half') snapTo('full');
+                          else snapTo('half');
+                        }
+                      });
+                    }
+
+                    window.addEventListener('mousemove', (e) => {
+                      if (isDragging) moveDrag(e.clientY, e);
+                    });
+                    window.addEventListener('mouseup', endDrag);
+
+                    if (sheetBackdrop) {
+                      sheetBackdrop.addEventListener('click', () => {
+                        if (isActive() && currentSnap === 'full') {
+                          snapTo('half', 200);
+                        }
+                      });
+                    }
+
+                    if (sheetReopenBtn) {
+                      sheetReopenBtn.addEventListener('click', () => {
+                        if (!isActive()) return;
+                        snapTo('half');
+                        if (sheetGrabber) {
+                          setTimeout(() => sheetGrabber.focus({ preventScroll: true }), 80);
+                        }
+                      });
+                    }
+
+                    document.addEventListener('keydown', (e) => {
+                      if (e.key !== 'Escape') return;
+                      const openModalEl = document.querySelector('.modal-backdrop.open');
+                      if (openModalEl) {
+                        openModalEl.classList.remove('open');
+                        return;
+                      }
+                      dismissFromKeyboardOrBackdrop();
+                    });
+
+                    function syncMode(resetToHalf) {
+                      if (isActive()) {
+                        const target = resetToHalf ? 'half' : (currentSnap || 'half');
+                        snapTo(target, 0, { immediate: !resetToHalf });
+                      } else {
+                        clearDesktopTransforms();
+                      }
+                    }
+
+                    let resizeTimer = null;
+                    window.addEventListener('resize', () => {
+                      clearTimeout(resizeTimer);
+                      resizeTimer = setTimeout(() => {
+                        syncMode(false);
+                        map.invalidateSize();
+                      }, 80);
+                    });
+
+                    if (document.fonts && document.fonts.ready) {
+                      document.fonts.ready.then(() => {
+                        if (isActive() && !currentResponse && !isDragging && currentSnap === 'half') {
+                          snapTo('half', 0, { immediate: true });
+                        }
+                      });
+                    }
+
+                    return {
+                      isActive,
+                      snapTo,
+                      syncMode
+                    };
+                  })();
 
                   // Initial Boot Render (empty composer on initial visit until user picks route)
                   updateShellMode();
                   syncInputsFromState();
                   syncStudentModeUi();
                   renderPresets();
+                  bottomSheet.syncMode(false);
                   if (currentResponse) {
                     renderFareResults();
                     setTimeout(() => renderMapRoute(currentResponse), 100);
